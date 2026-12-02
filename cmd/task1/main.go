@@ -19,7 +19,7 @@ func main() {
 	f, err := os.Open("cmd/task1/input.txt")
 	if err != nil {
 		fmt.Println("read error: ", err)
-		return
+		os.Exit(1)
 	}
 	defer f.Close()
 
@@ -29,12 +29,6 @@ func main() {
 	lineNum := 0
 
 	for scanner.Scan() {
-		err = scanner.Err()
-		if err != nil {
-			fmt.Println("Scan error: ", err)
-			break
-		}
-
 		lineNum++
 		line := strings.TrimSpace(scanner.Text())
 
@@ -45,10 +39,15 @@ func main() {
 		n, err := strconv.Atoi(line)
 		if err != nil {
 			fmt.Printf("line %d: invalid number %q: %v\n", lineNum, line, err)
-			return
+			os.Exit(1)
 		}
 
 		numMap[n]++
+	}
+
+	if err = scanner.Err(); err != nil {
+		fmt.Println("Scan error: ", err)
+		os.Exit(1)
 	}
 
 	// map to object array for sorting
@@ -67,7 +66,7 @@ func main() {
 
 	// print the results
 	limit := min(3, len(entries))
-	var result int = 1
+	result := 1
 	for i := range limit {
 		entry := entries[i]
 		fmt.Printf("Top %d: %d = %d\n", i+1, entry.num, entry.count)
